@@ -1,23 +1,18 @@
-import {
-  SqlitePatientsRepository,
-  type PatientsRepository,
-} from "./patients.repository";
-import {
-  SqliteEncountersRepository,
-  type EncountersRepository,
-} from "./encounters.repository";
-import {
-  SqliteMedicationsRepository,
-  type MedicationsRepository,
-} from "./medications.repository";
+import type { PatientsRepository } from "./patients.repository";
+import type { EncountersRepository } from "./encounters.repository";
+import type { MedicationsRepository } from "./medications.repository";
+import { PrismaPatientsRepository } from "./prisma-patients.repository";
+import { PrismaEncountersRepository } from "./prisma-encounters.repository";
+import { PrismaMedicationsRepository } from "./prisma-medications.repository";
 
 /**
  * Ponto único de composição dos adapters de persistência.
- * Os services dependem apenas das interfaces (ports).
+ * Trilha ORM: trocamos Sqlite*Repository por Prisma*Repository
+ * sem tocar em uma única linha dos services.
  */
-export let patientsRepository: PatientsRepository = new SqlitePatientsRepository();
-export let encountersRepository: EncountersRepository = new SqliteEncountersRepository();
-export let medicationsRepository: MedicationsRepository = new SqliteMedicationsRepository();
+export let patientsRepository: PatientsRepository = new PrismaPatientsRepository();
+export let encountersRepository: EncountersRepository = new PrismaEncountersRepository();
+export let medicationsRepository: MedicationsRepository = new PrismaMedicationsRepository();
 
 export function configureRepositories(adapters: {
   patients?: PatientsRepository;

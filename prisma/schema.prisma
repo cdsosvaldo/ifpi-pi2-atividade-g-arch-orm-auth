@@ -1,0 +1,44 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model Patient {
+  id         Int         @id @default(autoincrement())
+  name       String
+  birthDate  String      @map("birth_date")
+  nationalId String      @unique @map("national_id")
+  photoUrl   String?     @map("photo_url")
+  active     Int         @default(1)
+  encounters Encounter[]
+
+  @@map("patients")
+}
+
+model Encounter {
+  id             Int                 @id @default(autoincrement())
+  patientId      Int                 @map("patient_id")
+  startedAt      String              @map("started_at")
+  chiefComplaint String              @map("chief_complaint")
+  notes          String?
+  patient        Patient             @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  medications    MedicationRequest[]
+
+  @@index([patientId], map: "idx_encounters_patient")
+  @@map("encounters")
+}
+
+model MedicationRequest {
+  id          Int       @id @default(autoincrement())
+  encounterId Int       @map("encounter_id")
+  medication  String
+  dosage      String
+  encounter   Encounter @relation(fields: [encounterId], references: [id], onDelete: Cascade)
+
+  @@index([encounterId], map: "idx_medreq_encounter")
+  @@map("medication_requests")
+}

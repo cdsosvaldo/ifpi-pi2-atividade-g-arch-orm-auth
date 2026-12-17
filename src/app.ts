@@ -7,6 +7,7 @@
  * sobem numa porta efêmera, sem tocar a porta 3000.
  * ============================================================
  */
+import "dotenv/config";
 import express from "express";
 import { patientsRouter } from "./routes/patients.routes";
 import { encountersRouter } from "./routes/encounters.routes";
