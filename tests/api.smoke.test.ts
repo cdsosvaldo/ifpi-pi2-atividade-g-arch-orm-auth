@@ -19,10 +19,32 @@ import { startServer, jsonRequest, randomCns } from "./helpers";
 let base = "";
 let server: Server;
 let api: ReturnType<typeof jsonRequest>;
+let authHeader: Record<string, string> = {};
 
 before(async () => {
   ({ base, server } = await startServer());
-  api = jsonRequest(base);
+  const rawApi = jsonRequest(base);
+
+  // A partir da trilha AUTH, autentica um profissional para exercitar o mesmo contrato de fumaça.
+  const suffix = Math.floor(Math.random() * 1e9);
+  const creds = {
+    name: "Dra. Smoke",
+    email: `smoke.${suffix}@teste.local`,
+    password: "senha-forte-smoke",
+    role: "profissional",
+  };
+  const reg = await rawApi("/api/auth/register", { method: "POST", body: JSON.stringify(creds) });
+  if (reg.status !== 404) {
+    const loginRes = await rawApi("/api/auth/login", {
+      method: "POST",
+      body: JSON.stringify({ email: creds.email, password: creds.password }),
+    });
+    const { token } = (await loginRes.json()) as { token: string };
+    authHeader = { Authorization: `Bearer ${token}` };
+  }
+
+  api = (path, options = {}) =>
+    rawApi(path, { ...options, headers: { ...authHeader, ...(options.headers ?? {}) } });
 });
 
 after(() => server.close());
@@ -130,19 +152,19 @@ test("Upload: PNG pequeno -> 200 com photoUrl; sem arquivo -> 422", async () => 
   const form = new FormData();
   form.append("photo", new Blob([png], { type: "image/png" }), "pixel.png");
 
-  const ok = await fetch(`${base}/api/patients/2/photo`, { method: "POST", body: form });
+  const ok = await fetch(`${base}/api/patients/2/photo`, { method: "POST", headers: authHeader, body: form });
   assert.equal(ok.status, 200);
   const patient = (await ok.json()) as { photoUrl: string };
   assert.match(patient.photoUrl, /^\/uploads\/.+\.png$/);
   assert.ok(!patient.photoUrl.includes("pixel"), "nome do cliente não pode ser reaproveitado");
 
-  const empty = await fetch(`${base}/api/patients/2/photo`, { method: "POST", body: new FormData() });
+  const empty = await fetch(`${base}/api/patients/2/photo`, { method: "POST", headers: authHeader, body: new FormData() });
   assert.equal(empty.status, 422);
 });
 
 test("Upload: mimetype proibido -> 422 mesmo com extensão .jpg (filtro por conteúdo declarado)", async () => {
   const form = new FormData();
   form.append("photo", new Blob(["não sou uma imagem"], { type: "text/plain" }), "disfarce.jpg");
-  const res = await fetch(`${base}/api/patients/2/photo`, { method: "POST", body: form });
+  const res = await fetch(`${base}/api/patients/2/photo`, { method: "POST", headers: authHeader, body: form });
   assert.equal(res.status, 422);
 });

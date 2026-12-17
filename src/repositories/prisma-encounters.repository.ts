@@ -15,10 +15,15 @@ export class PrismaEncountersRepository implements EncountersRepository {
     return prisma.encounter.findUnique({ where: { id } });
   }
 
-  async create(patientId: number, input: CreateEncounterInput): Promise<EncounterJson> {
+  async create(
+    patientId: number,
+    input: CreateEncounterInput,
+    professionalId: number | null = null,
+  ): Promise<EncounterJson> {
     return prisma.encounter.create({
       data: {
         patientId,
+        professionalId,
         startedAt: input.startedAt,
         chiefComplaint: input.chiefComplaint,
         notes: input.notes ?? null,

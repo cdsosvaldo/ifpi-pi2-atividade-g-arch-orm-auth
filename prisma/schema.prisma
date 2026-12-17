@@ -7,6 +7,17 @@ generator client {
   provider = "prisma-client-js"
 }
 
+model User {
+  id           Int         @id @default(autoincrement())
+  name         String
+  email        String      @unique
+  passwordHash String      @map("password_hash")
+  role         String      // admin | profissional | recepcao
+  encounters   Encounter[]
+
+  @@map("users")
+}
+
 model Patient {
   id         Int         @id @default(autoincrement())
   name       String
@@ -22,10 +33,12 @@ model Patient {
 model Encounter {
   id             Int                 @id @default(autoincrement())
   patientId      Int                 @map("patient_id")
+  professionalId Int?                @map("professional_id")
   startedAt      String              @map("started_at")
   chiefComplaint String              @map("chief_complaint")
   notes          String?
   patient        Patient             @relation(fields: [patientId], references: [id], onDelete: Cascade)
+  professional   User?               @relation(fields: [professionalId], references: [id], onDelete: SetNull)
   medications    MedicationRequest[]
 
   @@index([patientId], map: "idx_encounters_patient")

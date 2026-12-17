@@ -1,8 +1,3 @@
-/**
- * Controller de Encounter — corrigida a violação ARQ-4:
- * sem acesso direto ao banco; a checagem de existência do paciente
- * pertence ao service.
- */
 import type { Request, Response } from "express";
 import * as encountersService from "../services/encounters.service";
 
@@ -17,6 +12,7 @@ export async function create(request: Request, response: Response) {
   const created = await encountersService.createEncounter(
     Number(request.params.id),
     request.body,
+    request.user?.id ?? null,
   );
   response.status(201).json(created);
 }

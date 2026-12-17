@@ -1,7 +1,3 @@
-/**
- * Service de Encounter — depende apenas do port EncountersRepository
- * e do service de Patient (zero SQL e zero driver aqui).
- */
 import { NotFoundError } from "../errors/HttpError";
 import { encountersRepository } from "../repositories";
 import { getPatientById } from "./patients.service";
@@ -20,7 +16,12 @@ export async function getEncounterById(id: number) {
   return encounter;
 }
 
-export async function createEncounter(patientId: number, input: CreateEncounterInput) {
+/** AUTH-8: registra o professionalId de quem abriu o atendimento. */
+export async function createEncounter(
+  patientId: number,
+  input: CreateEncounterInput,
+  professionalId: number | null = null,
+) {
   await getPatientById(patientId);
-  return encountersRepository.create(patientId, input);
+  return encountersRepository.create(patientId, input, professionalId);
 }

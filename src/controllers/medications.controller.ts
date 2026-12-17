@@ -1,7 +1,3 @@
-/**
- * Controller de MedicationRequest — extrai encounterId do Request
- * e passa apenas o número ao service (corrigindo ARQ-5).
- */
 import type { Request, Response } from "express";
 import * as medicationsService from "../services/medications.service";
 
@@ -16,6 +12,7 @@ export async function create(request: Request, response: Response) {
   const created = await medicationsService.createMedication(
     Number(request.params.encounterId),
     request.body,
+    request.user ? { id: request.user.id, role: request.user.role } : undefined,
   );
   response.status(201).json(created);
 }
